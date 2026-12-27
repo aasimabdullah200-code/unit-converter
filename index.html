@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EngiConvert — Engineering Unit Converter (CS · Mechanical · Civil)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f0f3f8;
+      --border: #dce2ec;
+      --border-strong: #c5cedd;
+      --text: #0f172a;
+      --text-muted: #526077;
+      --text-soft: #758399;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+
+      /* Branch badge colors */
+      --b-common: #475569;
+      --b-common-bg: #f1f5f9;
+      --b-cs: #7c3aed;
+      --b-cs-bg: #f5f3ff;
+      --b-mech: #ea580c;
+      --b-mech-bg: #fff7ed;
+      --b-civil: #0d9488;
+      --b-civil-bg: #f0fdfa;
+      --b-ece: #d97706;
+      --b-ece-bg: #fffbeb;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --border: #253047;
+      --border-strong: #33415c;
+      --text: #f1f5f9;
+      --text-muted: #9aa8be;
+      --text-soft: #6d7d96;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+      --b-common: #cbd5e1;
+      --b-common-bg: rgba(148, 163, 184, 0.14);
+      --b-cs: #c4b5fd;
+      --b-cs-bg: rgba(139, 92, 246, 0.16);
+      --b-mech: #fdba74;
+      --b-mech-bg: rgba(249, 115, 22, 0.16);
+      --b-civil: #5eead4;
+      --b-civil-bg: rgba(20, 184, 166, 0.16);
+      --b-ece: #fcd34d;
+      --b-ece-bg: rgba(245, 158, 11, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .menu-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .menu-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .menu-btn svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+    }
+
+    .active-branch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .active-branch-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .active-branch-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .dot-all { background: var(--accent); }
+    .dot-common { background: #64748b; }
+    .dot-cs { background: #8b5cf6; }
+    .dot-mech { background: #f97316; }
+    .dot-civil { background: #14b8a6; }
+    .dot-ece { background: #f59e0b; }
+
+    /* Side Branch Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .branch-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: min(320px, 86vw);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
+      z-index: 100;
+      transform: translateX(-100%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .branch-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-head h2 {
+      font-size: 1rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+    }
+
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .drawer-close:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .drawer-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .drawer-item {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .drawer-item:hover {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .drawer-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .drawer-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .drawer-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .drawer-sub {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      margin-top: 1px;
+    }
+
+    .drawer-item.active .drawer-sub {
+      color: var(--text-muted);
+    }
+
+    .drawer-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 240px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 7px 32px 7px 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-soft);
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0 5px;
+      line-height: 1.4;
+      pointer-events: none;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      height: 34px;
+      padding: 0 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    /* Main Layout */
+    .layout {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: clamp(250px, 19vw, 330px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 96px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .cat-list {
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cat-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+
+    .cat-item:hover {
+      background: var(--surface-2);
+    }
+
+    .cat-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.25);
+      color: var(--accent);
+    }
+
+    .cat-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .cat-emoji {
+      font-size: 1rem;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .cat-name {
+      font-size: 0.87rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-meta {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .badge-common { color: var(--b-common); background: var(--b-common-bg); }
+    .badge-cs { color: var(--b-cs); background: var(--b-cs-bg); }
+    .badge-mech { color: var(--b-mech); background: var(--b-mech-bg); }
+    .badge-civil { color: var(--b-civil); background: var(--b-civil-bg); }
+    .badge-ece { color: var(--b-ece); background: var(--b-ece-bg); }
+
+    /* Civil Calculators */
+    .calc-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .calc-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .calc-panel h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .calc-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .calc-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .calc-field input,
+    .calc-field select {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .calc-field input:focus,
+    .calc-field select:focus {
+      border-color: var(--accent);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .calc-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .calc-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .calc-stat .label {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+    }
+
+    .calc-stat .val {
+      font-size: 1.05rem;
+      font-weight: 750;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .calc-stat .sub {
+      font-size: 0.73rem;
+      color: var(--text-soft);
+    }
+
+    .empty-search {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Main Panel */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .cat-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .cat-title-wrap h1 {
+      font-size: 1.35rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cat-title-wrap p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 3px;
+    }
+
+    .branch-pills {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 7px;
+    }
+
+    .control-chip select {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .control-chip select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .toggle-btn {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .toggle-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(37, 99, 235, 0.35);
+      color: var(--accent);
+    }
+
+    /* Converter Grid */
+    .converter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .conv-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+
+    .conv-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .conv-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .conv-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conv-value {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1.75rem;
+      font-weight: 700;
+      outline: none;
+      min-width: 0;
+    }
+
+    .conv-value.result {
+      color: var(--accent);
+    }
+
+    .conv-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .conv-select:focus {
+      border-color: var(--accent);
+    }
+
+    .swap-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swap-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .swap-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: rotate(180deg);
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mini-btn.copied {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-soft);
+    }
+
+    /* Formula Bar */
+    .formula-bar {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+
+    .formula-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .formula-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .formula-note {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* Number Base Special Converter */
+    .base-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .base-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .base-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .base-box.invalid {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .base-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      outline: none;
+      word-break: break-all;
+    }
+
+    .base-error {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--danger);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    .bit-strip {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+    }
+
+    /* Reference Notes */
+    .ref-strip {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ref-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    /* All Units Table */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .section-head span {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .all-units-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .unit-tile {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.12s ease;
+      text-align: left;
+    }
+
+    .unit-tile:hover {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .unit-tile.active-from {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .unit-tile.active-to {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .unit-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .unit-tile-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.12s ease;
+      flex-wrap: wrap;
+    }
+
+    .history-item:hover {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .history-empty {
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      padding: 6px 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--surface);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        max-height: 260px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar {
+        padding: 10px 14px;
+      }
+      .search-wrap {
+        width: 100%;
+        order: 3;
+      }
+      .topbar-right {
+        margin-left: auto;
+      }
+      .converter-grid {
+        grid-template-columns: 1fr;
+      }
+      .swap-wrap {
+        padding: 2px 0;
+      }
+      .swap-btn {
+        transform: rotate(90deg);
+      }
+      .swap-btn:hover {
+        transform: rotate(270deg);
+      }
+      .base-grid {
+        grid-template-columns: 1fr;
+      }
+      .conv-value {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="branch-drawer" id="branchDrawer" aria-label="Engineering Branches Menu">
+    <div class="drawer-head">
+      <h2>Branches</h2>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="Close branches menu">×</button>
+    </div>
+    <div class="drawer-list" id="branchMenuList"></div>
+  </aside>
+
+  <header class="topbar">
+    <button type="button" class="menu-btn" id="menuBtn" title="Open branches menu" aria-label="Open branches menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="18" x2="20" y2="18"></line>
+      </svg>
+    </button>
+
+    <div class="brand">
+      <div style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#6366f1);color:#fff;display:grid;place-items:center;font-size:0.95rem;font-weight:800;">EC</div>
+      <div>
+        EngiConvert
+        <span style="display:block;font-size:0.7rem;font-weight:500;color:var(--text-muted);line-height:1.1;">Unit Converter</span>
+      </div>
+    </div>
+
+    <button type="button" class="active-branch-pill" id="activeBranchPill" title="Switch branch">
+      <span class="dot dot-common" id="activeBranchDot"></span>
+      <span id="activeBranchLabel">Common</span>
+      <span style="color:var(--text-soft);font-size:0.72rem;">▾</span>
+    </button>
+
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="search" id="searchInput" placeholder="Search unit or category..." autocomplete="off" />
+        <span class="search-kbd">/</span>
+      </div>
+      <button class="icon-btn" id="themeBtn" title="Toggle light / dark theme">🌙</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span id="sidebarTitle">Common Units</span>
+        <span id="catCount">0</span>
+      </div>
+      <div class="cat-list" id="catList"></div>
+    </aside>
+
+    <section class="main">
+      <div class="card" id="converterCard">
+        <div class="cat-header">
+          <div class="cat-title-wrap">
+            <h1 id="catTitle">Length</h1>
+            <p id="catDesc">Distance and structural dimensions</p>
+            <div class="branch-pills" id="catBranches" style="margin-top:8px;"></div>
+          </div>
+
+          <div class="controls-row" id="numericControls">
+            <label class="control-chip">
+              Precision
+              <select id="precisionSelect">
+                <option value="auto" selected>Auto</option>
+                <option value="2">2 sig</option>
+                <option value="4">4 sig</option>
+                <option value="6">6 sig</option>
+                <option value="8">8 sig</option>
+                <option value="10">10 sig</option>
+                <option value="12">12 sig</option>
+              </select>
+            </label>
+            <button type="button" class="control-chip toggle-btn" id="sciToggle" title="Force scientific notation">Sci (e)</button>
+            <button type="button" class="control-chip toggle-btn" id="saveHistoryBtn" title="Save current conversion to history">+ Save</button>
+          </div>
+        </div>
+
+        <!-- Standard Converter -->
+        <div id="standardView">
+          <div class="converter-grid">
+            <div class="conv-box">
+              <div class="conv-label">
+                <span>From</span>
+                <button type="button" class="mini-btn" id="clearInputBtn">Clear</button>
+              </div>
+              <div class="conv-input-row">
+                <input type="text" inputmode="decimal" class="conv-value mono" id="fromValue" value="1" aria-label="Input value" />
+              </div>
+              <select class="conv-select" id="fromUnit" aria-label="From unit"></select>
+            </div>
+
+            <div class="swap-wrap">
+              <button type="button" class="swap-btn" id="swapBtn" title="Swap units (Ctrl+Shift+S)">⇄</button>
+            </div>
+
+            <div class="conv-box">
+              <div class="conv-label">
+                <span>To</span>
+                <button type="button" class="mini-btn" id="copyResultBtn">Copy</button>
+              </div>
+              <div class="conv-input-row">
+                <input type="text" class="conv-value result mono" id="toValue" readonly aria-label="Converted value" />
+              </div>
+              <select class="conv-select" id="toUnit" aria-label="To unit"></select>
+            </div>
+          </div>
+
+          <div class="formula-bar">
+            <div class="formula-main">
+              <span class="formula-tag">Formula</span>
+              <span class="mono" id="formulaText">1 m = 3.28084 ft</span>
+            </div>
+            <span class="formula-note" id="formulaNote"></span>
+          </div>
+        </div>
+
+        <!-- CS Number Base Converter -->
+        <div id="baseView" style="display:none;">
+          <div class="base-grid">
+            <div class="base-box" data-base-wrap="2">
+              <div class="conv-label">
+                <span>Binary (Base 2)</span>
+                <button type="button" class="mini-btn" data-copy-base="2">Copy</button>
+              </div>
+              <input type="text" class="base-input mono" id="base2" value="101010" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div class="base-box" data-base-wrap="8">
+              <div class="conv-label">
+                <span>Octal (Base 8)</span>
+                <button type="button" class="mini-btn" data-copy-base="8">Copy</button>
+              </div>
+              <input type="text" class="base-input mono" id="base8" value="52" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div class="base-box" data-base-wrap="10">
+              <div class="conv-label">
+                <span>Decimal (Base 10)</span>
+                <button type="button" class="mini-btn" data-copy-base="10">Copy</button>
+              </div>
+              <input type="text" class="base-input mono" id="base10" value="42" spellcheck="false" autocomplete="off" />
+            </div>
+
+            <div class="base-box" data-base-wrap="16">
+              <div class="conv-label">
+                <span>Hexadecimal (Base 16)</span>
+                <button type="button" class="mini-btn" data-copy-base="16">Copy</button>
+              </div>
+              <input type="text" class="base-input mono" id="base16" value="2A" spellcheck="false" autocomplete="off" />
+            </div>
+          </div>
+          <div class="base-error" id="baseError"></div>
+          <div class="bit-strip mono" id="bitInfo"></div>
+        </div>
+
+        <!-- Civil Steel & Concrete Calculator -->
+        <div id="civilCalcView" style="display:none;">
+          <div class="calc-stack">
+            <div class="calc-panel">
+              <h3>
+                <span>🔩 Steel Rebar Weight Calculator</span>
+                <span class="mono" style="font-size:0.76rem;color:var(--text-muted);font-weight:500">w = d² / 162.16 kg/m</span>
+              </h3>
+              <div class="preset-row" id="rebarPresets">
+                <span style="font-size:0.74rem;color:var(--text-soft);margin-right:2px">Bar Ø (mm):</span>
+                <button type="button" class="preset-btn" data-dia="8">8</button>
+                <button type="button" class="preset-btn" data-dia="10">10</button>
+                <button type="button" class="preset-btn active" data-dia="12">12</button>
+                <button type="button" class="preset-btn" data-dia="16">16</button>
+                <button type="button" class="preset-btn" data-dia="20">20</button>
+                <button type="button" class="preset-btn" data-dia="25">25</button>
+                <button type="button" class="preset-btn" data-dia="32">32</button>
+              </div>
+              <div class="calc-inputs">
+                <label class="calc-field">Diameter (mm)<input type="number" step="any" min="0" id="rebarDia" value="12" class="mono" /></label>
+                <label class="calc-field">Length per bar (m)<input type="number" step="any" min="0" id="rebarLen" value="12" class="mono" /></label>
+                <label class="calc-field">Number of bars<input type="number" step="1" min="0" id="rebarQty" value="10" class="mono" /></label>
+              </div>
+              <div class="calc-results" id="rebarResults"></div>
+            </div>
+
+            <div class="calc-panel">
+              <h3>
+                <span>🧱 Concrete Mix Estimator</span>
+                <span class="mono" style="font-size:0.76rem;color:var(--text-muted);font-weight:500">Dry vol = Wet × factor</span>
+              </h3>
+              <div class="calc-inputs">
+                <label class="calc-field">Length (m)<input type="number" step="any" min="0" id="concL" value="5" class="mono" /></label>
+                <label class="calc-field">Width (m)<input type="number" step="any" min="0" id="concW" value="4" class="mono" /></label>
+                <label class="calc-field">Thickness / Depth (m)<input type="number" step="any" min="0" id="concD" value="0.15" class="mono" /></label>
+                <label class="calc-field">
+                  Mix Grade
+                  <select id="concGrade">
+                    <option value="1:3:6">M10 (1 : 3 : 6)</option>
+                    <option value="1:2:4">M15 (1 : 2 : 4)</option>
+                    <option value="1:1.5:3" selected>M20 (1 : 1.5 : 3)</option>
+                    <option value="1:1:2">M25 (1 : 1 : 2)</option>
+                  </select>
+                </label>
+                <label class="calc-field">Dry factor<input type="number" step="0.01" min="1" id="concDry" value="1.54" class="mono" /></label>
+                <label class="calc-field">Water / Cement ratio<input type="number" step="0.01" min="0.2" id="concWC" value="0.50" class="mono" /></label>
+              </div>
+              <div class="calc-results" id="concResults"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ref-strip" id="refStrip"></div>
+      </div>
+
+      <!-- All Units Comparison Card -->
+      <div class="card" id="allUnitsCard">
+        <div class="section-head">
+          <h2>All Units in Category</h2>
+          <span>Click any tile to copy its value · Shift+Click to set as target</span>
+        </div>
+        <div class="all-units-grid" id="allUnitsGrid"></div>
+      </div>
+
+      <!-- Recent History Card -->
+      <div class="card">
+        <div class="section-head">
+          <h2>Recent Conversions</h2>
+          <button type="button" class="mini-btn" id="clearHistoryBtn">Clear history</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const BRANCH_META = {
+        common: { label: "Common", badge: "badge-common", dot: "dot-common", desc: "Length, area, volume, mass, temp, time, speed, energy, power" },
+        cs: { label: "CS / IT", badge: "badge-cs", dot: "dot-cs", desc: "Number bases, storage, data rate, frequency, CSS" },
+        mech: { label: "Mech", badge: "badge-mech", dot: "dot-mech", desc: "Force, pressure, torque, viscosity, thermal, flow" },
+        civil: { label: "Civil", badge: "badge-civil", dot: "dot-civil", desc: "Line loads, unit weight, inertia, slope, steel & concrete" },
+        ece: { label: "ECE / Elec", badge: "badge-ece", dot: "dot-ece", desc: "Voltage, current, R/L/C, magnetic flux, dBm, light" },
+        all: { label: "All Branches", badge: "badge-common", dot: "dot-all", desc: "Show every category across all branches" }
+      };
+
+      // Standard exact physical constants
+      const G0 = 9.80665;        // standard gravity (m/s^2)
+      const LB = 0.45359237;     // exact international pound (kg)
+      const IN = 0.0254;         // exact international inch (m)
+      const FT = 0.3048;         // exact international foot (m)
+      const YD = 0.9144;         // exact international yard (m)
+      const MI = 1609.344;       // exact international mile (m)
+      const LBF = LB * G0;       // exact pound-force (N) = 4.4482216152605
+      const GAL_US = 0.003785411784; // exact US gallon (m^3)
+      const GAL_UK = 0.00454609;     // exact imperial gallon (m^3)
+      const BTU_IT = 1055.05585262;  // exact IT BTU (J)
+      const CAL_IT = 4.1868;         // exact IT calorie (J)
+
+      const CATEGORIES = [
+        /* ===================== COMMON ===================== */
+        {
+          id: "length",
+          name: "Length / Distance",
+          emoji: "📏",
+          branches: ["common", "civil", "mech"],
+          desc: "Linear dimensions, surveying, machining tolerances, and chip feature sizes",
+          defaultFrom: "m",
+          defaultTo: "ft",
+          refs: ["1 in = 25.4 mm exact", "1 ft = 0.3048 m exact", "1 mi = 1.609344 km", "1 mil = 0.001 in"],
+          units: [
+            { id: "nm", name: "Nanometer", sym: "nm", factor: 1e-9 },
+            { id: "um", name: "Micrometer (Micron)", sym: "µm", factor: 1e-6 },
+            { id: "mm", name: "Millimeter", sym: "mm", factor: 1e-3 },
+            { id: "cm", name: "Centimeter", sym: "cm", factor: 1e-2 },
+            { id: "m", name: "Meter", sym: "m", factor: 1 },
+            { id: "km", name: "Kilometer", sym: "km", factor: 1000 },
+            { id: "mil", name: "Mil (thou)", sym: "mil", factor: IN / 1000 },
+            { id: "in", name: "Inch", sym: "in", factor: IN },
+            { id: "ft", name: "Foot", sym: "ft", factor: FT },
+            { id: "yd", name: "Yard", sym: "yd", factor: YD },
+            { id: "ch", name: "Chain (survey)", sym: "ch", factor: 20.1168 },
+            { id: "mi", name: "Mile", sym: "mi", factor: MI },
+            { id: "nmi", name: "Nautical mile", sym: "nmi", factor: 1852 }
+          ]
+        },
+        {
+          id: "area",
+          name: "Area",
+          emoji: "⬜",
+          branches: ["common", "civil"],
+          desc: "Cross-sections, floor plans, slabs, and land surveying",
+          defaultFrom: "m2",
+          defaultTo: "ft2",
+          refs: ["1 ha = 10,000 m²", "1 acre = 43,560 ft² ≈ 4046.86 m²", "1 km² = 100 ha"],
+          units: [
+            { id: "mm2", name: "Square millimeter", sym: "mm²", factor: 1e-6 },
+            { id: "cm2", name: "Square centimeter", sym: "cm²", factor: 1e-4 },
+            { id: "m2", name: "Square meter", sym: "m²", factor: 1 },
+            { id: "ha", name: "Hectare", sym: "ha", factor: 1e4 },
+            { id: "km2", name: "Square kilometer", sym: "km²", factor: 1e6 },
+            { id: "in2", name: "Square inch", sym: "in²", factor: IN * IN },
+            { id: "ft2", name: "Square foot", sym: "ft²", factor: FT * FT },
+            { id: "yd2", name: "Square yard", sym: "yd²", factor: YD * YD },
+            { id: "ac", name: "Acre", sym: "ac", factor: 4046.8564224 },
+            { id: "mi2", name: "Square mile", sym: "mi²", factor: MI * MI }
+          ]
+        },
+        {
+          id: "volume",
+          name: "Volume / Capacity",
+          emoji: "🧊",
+          branches: ["common", "civil", "mech"],
+          desc: "Concrete mix volumes, engine displacement, tanks, and fluid containers",
+          defaultFrom: "m3",
+          defaultTo: "L",
+          refs: ["1 m³ = 1000 L ≈ 35.3147 ft³", "1 yd³ ≈ 0.764555 m³", "1 US gal = 3.78541 L"],
+          units: [
+            { id: "mm3", name: "Cubic millimeter", sym: "mm³", factor: 1e-9 },
+            { id: "cm3", name: "Cubic centimeter (cc)", sym: "cm³", factor: 1e-6 },
+            { id: "mL", name: "Milliliter", sym: "mL", factor: 1e-6 },
+            { id: "L", name: "Liter", sym: "L", factor: 1e-3 },
+            { id: "m3", name: "Cubic meter", sym: "m³", factor: 1 },
+            { id: "in3", name: "Cubic inch", sym: "in³", factor: IN ** 3 },
+            { id: "ft3", name: "Cubic foot", sym: "ft³", factor: FT ** 3 },
+            { id: "yd3", name: "Cubic yard", sym: "yd³", factor: YD ** 3 },
+            { id: "floz_us", name: "US fluid ounce", sym: "fl oz (US)", factor: GAL_US / 128 },
+            { id: "qt_us", name: "US quart", sym: "qt (US)", factor: GAL_US / 4 },
+            { id: "gal_us", name: "US gallon", sym: "gal (US)", factor: GAL_US },
+            { id: "gal_uk", name: "Imperial gallon", sym: "gal (UK)", factor: GAL_UK },
+            { id: "bbl", name: "Oil barrel (42 US gal)", sym: "bbl", factor: GAL_US * 42 }
+          ]
+        },
+        {
+          id: "mass",
+          name: "Mass / Weight",
+          emoji: "⚖️",
+          branches: ["common", "mech", "civil"],
+          desc: "Material mass, steel tonnage, payloads, and imperial/metric weights",
+          defaultFrom: "kg",
+          defaultTo: "lb",
+          refs: ["1 lb = 0.45359237 kg exact", "1 metric tonne = 1000 kg", "1 slug ≈ 14.5939 kg"],
+          units: [
+            { id: "ug", name: "Microgram", sym: "µg", factor: 1e-9 },
+            { id: "mg", name: "Milligram", sym: "mg", factor: 1e-6 },
+            { id: "g", name: "Gram", sym: "g", factor: 1e-3 },
+            { id: "kg", name: "Kilogram", sym: "kg", factor: 1 },
+            { id: "t", name: "Metric tonne", sym: "t", factor: 1000 },
+            { id: "oz", name: "Ounce (avdp)", sym: "oz", factor: LB / 16 },
+            { id: "lb", name: "Pound", sym: "lb", factor: LB },
+            { id: "slug", name: "Slug", sym: "slug", factor: LBF / FT },
+            { id: "st", name: "Stone", sym: "st", factor: LB * 14 },
+            { id: "ton_us", name: "Short ton (US)", sym: "ton (US)", factor: LB * 2000 },
+            { id: "ton_uk", name: "Long ton (UK)", sym: "ton (UK)", factor: LB * 2240 }
+          ]
+        },
+        {
+          id: "temperature",
+          name: "Temperature",
+          emoji: "🌡️",
+          branches: ["common", "mech"],
+          desc: "Thermodynamic scales including absolute Kelvin and Rankine",
+          defaultFrom: "C",
+          defaultTo: "F",
+          nonlinear: true,
+          refs: ["0 °C = 273.15 K = 32 °F", "100 °C = 373.15 K = 212 °F", "-40 °C = -40 °F"],
+          units: [
+            { id: "C", name: "Celsius", sym: "°C", toBase: v => v + 273.15, fromBase: v => v - 273.15 },
+            { id: "F", name: "Fahrenheit", sym: "°F", toBase: v => (v - 32) * 5 / 9 + 273.15, fromBase: v => (v - 273.15) * 9 / 5 + 32 },
+            { id: "K", name: "Kelvin", sym: "K", toBase: v => v, fromBase: v => v },
+            { id: "R", name: "Rankine", sym: "°R", toBase: v => v * 5 / 9, fromBase: v => v * 9 / 5 }
+          ],
+          formulaHint: (f, t) => {
+            const map = {
+              "C->F": "°F = (°C × 9/5) + 32",
+              "F->C": "°C = (°F − 32) × 5/9",
+              "C->K": "K = °C + 273.15",
+              "K->C": "°C = K − 273.15",
+              "F->K": "K = (°F − 32) × 5/9 + 273.15",
+              "K->F": "°F = (K − 273.15) × 9/5 + 32",
+              "F->R": "°R = °F + 459.67",
+              "R->F": "°F = °R − 459.67",
+              "C->R": "°R = (°C + 273.15) × 9/5",
+              "R->C": "°C = °R × 5/9 − 273.15",
+              "K->R": "°R = K × 9/5",
+              "R->K": "K = °R × 5/9"
+            };
+            return map[`${f}->${t}`] || "Converted via Kelvin (SI base)";
+          }
+        },
+        {
+          id: "time",
+          name: "Time / Latency",
+          emoji: "⏱️",
+          branches: ["common", "cs"],
+          desc: "CPU cycle latency, network RTT, scheduling, and elapsed durations",
+          defaultFrom: "ms",
+          defaultTo: "s",
+          refs: ["1 s = 1,000 ms = 10⁶ µs = 10⁹ ns", "3.0 GHz cycle = 0.333 ns", "1 Julian yr = 365.25 d"],
+          units: [
+            { id: "ps", name: "Picosecond", sym: "ps", factor: 1e-12 },
+            { id: "ns", name: "Nanosecond", sym: "ns", factor: 1e-9 },
+            { id: "us", name: "Microsecond", sym: "µs", factor: 1e-6 },
+            { id: "ms", name: "Millisecond", sym: "ms", factor: 1e-3 },
+            { id: "s", name: "Second", sym: "s", factor: 1 },
+            { id: "min", name: "Minute", sym: "min", factor: 60 },
+            { id: "h", name: "Hour", sym: "h", factor: 3600 },
+            { id: "d", name: "Day", sym: "d", factor: 86400 },
+            { id: "wk", name: "Week", sym: "wk", factor: 604800 },
+            { id: "yr", name: "Julian Year (365.25 d)", sym: "yr", factor: 31557600 }
+          ]
+        },
+        {
+          id: "speed",
+          name: "Speed / Velocity",
+          emoji: "🚀",
+          branches: ["common", "mech"],
+          desc: "Linear motion, fluid flow velocity, wind speed, and Mach (sea level)",
+          defaultFrom: "m/s",
+          defaultTo: "km/h",
+          refs: ["1 m/s = 3.6 km/h", "1 kn = 1.852 km/h", "Mach 1 (ISA 15°C) = 340.29 m/s"],
+          units: [
+            { id: "m/s", name: "Meters per second", sym: "m/s", factor: 1 },
+            { id: "km/h", name: "Kilometers per hour", sym: "km/h", factor: 1 / 3.6 },
+            { id: "ft/s", name: "Feet per second", sym: "ft/s", factor: FT },
+            { id: "mph", name: "Miles per hour", sym: "mph", factor: MI / 3600 },
+            { id: "kn", name: "Knot", sym: "kn", factor: 1852 / 3600 },
+            { id: "mach", name: "Mach (std sea level)", sym: "Ma", factor: 340.29 }
+          ]
+        },
+        {
+          id: "angle",
+          name: "Angle",
+          emoji: "📐",
+          branches: ["common", "civil", "mech"],
+          desc: "Trigonometry, surveying bearings, CAD drafting, and rotational displacement",
+          defaultFrom: "deg",
+          defaultTo: "rad",
+          refs: ["π rad = 180°", "1 rev = 360° = 400 grad", "1° = 60′ = 3600″"],
+          units: [
+            { id: "deg", name: "Degree", sym: "°", factor: Math.PI / 180 },
+            { id: "rad", name: "Radian", sym: "rad", factor: 1 },
+            { id: "grad", name: "Gradian (gon)", sym: "grad", factor: Math.PI / 200 },
+            { id: "arcmin", name: "Arcminute", sym: "′", factor: Math.PI / 10800 },
+            { id: "arcsec", name: "Arcsecond", sym: "″", factor: Math.PI / 648000 },
+            { id: "rev", name: "Revolution (turn)", sym: "rev", factor: Math.PI * 2 }
+          ]
+        },
+
+        /* ===================== COMPUTER SCIENCE ===================== */
+        {
+          id: "number_base",
+          name: "Number Bases",
+          emoji: "🔢",
+          branches: ["cs"],
+          desc: "Exact arbitrary-precision conversion between Binary, Octal, Decimal, and Hexadecimal",
+          special: "base",
+          refs: ["BigInt exact — no 53-bit float limit", "Supports negative integers (e.g. -FF)", "1 hex digit = 4 bits (1 nibble)"]
+        },
+        {
+          id: "data_storage",
+          name: "Data Storage",
+          emoji: "💾",
+          branches: ["cs"],
+          desc: "Decimal SI units (kB, MB, GB = 10³) and IEC binary units (KiB, MiB, GiB = 1024)",
+          defaultFrom: "GiB",
+          defaultTo: "GB",
+          refs: ["1 B = 8 bits", "1 GB = 10⁹ B (SI)", "1 GiB = 2³⁰ B = 1,073,741,824 B (IEC)"],
+          units: [
+            { id: "bit", name: "Bit", sym: "b", factor: 1 / 8 },
+            { id: "nibble", name: "Nibble (4 bits)", sym: "nib", factor: 0.5 },
+            { id: "B", name: "Byte", sym: "B", factor: 1 },
+            { id: "kB", name: "Kilobyte (SI 10³)", sym: "kB", factor: 1e3 },
+            { id: "MB", name: "Megabyte (SI 10⁶)", sym: "MB", factor: 1e6 },
+            { id: "GB", name: "Gigabyte (SI 10⁹)", sym: "GB", factor: 1e9 },
+            { id: "TB", name: "Terabyte (SI 10¹²)", sym: "TB", factor: 1e12 },
+            { id: "PB", name: "Petabyte (SI 10¹⁵)", sym: "PB", factor: 1e15 },
+            { id: "EB", name: "Exabyte (SI 10¹⁸)", sym: "EB", factor: 1e18 },
+            { id: "KiB", name: "Kibibyte (2¹⁰)", sym: "KiB", factor: 1024 },
+            { id: "MiB", name: "Mebibyte (2²⁰)", sym: "MiB", factor: 1024 ** 2 },
+            { id: "GiB", name: "Gibibyte (2³⁰)", sym: "GiB", factor: 1024 ** 3 },
+            { id: "TiB", name: "Tebibyte (2⁴⁰)", sym: "TiB", factor: 1024 ** 4 },
+            { id: "PiB", name: "Pebibyte (2⁵⁰)", sym: "PiB", factor: 1024 ** 5 },
+            { id: "EiB", name: "Exbibyte (2⁶⁰)", sym: "EiB", factor: 1024 ** 6 }
+          ]
+        },
+        {
+          id: "data_rate",
+          name: "Data Transfer Rate",
+          emoji: "📡",
+          branches: ["cs"],
+          desc: "Network bandwidth (bits/s) and disk I/O throughput (Bytes/s)",
+          defaultFrom: "Mbps",
+          defaultTo: "MB/s",
+          refs: ["1 Byte/s = 8 bit/s", "100 Mbps = 12.5 MB/s theoretical", "1 Gbps = 125 MB/s"],
+          units: [
+            { id: "bps", name: "Bits per second", sym: "bps", factor: 1 },
+            { id: "kbps", name: "Kilobits per second", sym: "kbps", factor: 1e3 },
+            { id: "Mbps", name: "Megabits per second", sym: "Mbps", factor: 1e6 },
+            { id: "Gbps", name: "Gigabits per second", sym: "Gbps", factor: 1e9 },
+            { id: "Tbps", name: "Terabits per second", sym: "Tbps", factor: 1e12 },
+            { id: "B/s", name: "Bytes per second", sym: "B/s", factor: 8 },
+            { id: "kB/s", name: "Kilobytes per second (SI)", sym: "kB/s", factor: 8e3 },
+            { id: "MB/s", name: "Megabytes per second (SI)", sym: "MB/s", factor: 8e6 },
+            { id: "GB/s", name: "Gigabytes per second (SI)", sym: "GB/s", factor: 8e9 },
+            { id: "KiB/s", name: "Kibibytes per second", sym: "KiB/s", factor: 8 * 1024 },
+            { id: "MiB/s", name: "Mebibytes per second", sym: "MiB/s", factor: 8 * 1024 ** 2 },
+            { id: "GiB/s", name: "Gibibytes per second", sym: "GiB/s", factor: 8 * 1024 ** 3 }
+          ]
+        },
+        {
+          id: "frequency",
+          name: "Frequency / RPM",
+          emoji: "〰️",
+          branches: ["cs", "mech"],
+          desc: "CPU clocks, signal frequencies, shaft rotational speed, and angular velocity",
+          defaultFrom: "GHz",
+          defaultTo: "MHz",
+          refs: ["1 Hz = 60 RPM", "1 rad/s ≈ 9.5493 RPM", "ω = 2πf"],
+          units: [
+            { id: "Hz", name: "Hertz", sym: "Hz", factor: 1 },
+            { id: "kHz", name: "Kilohertz", sym: "kHz", factor: 1e3 },
+            { id: "MHz", name: "Megahertz", sym: "MHz", factor: 1e6 },
+            { id: "GHz", name: "Gigahertz", sym: "GHz", factor: 1e9 },
+            { id: "THz", name: "Terahertz", sym: "THz", factor: 1e12 },
+            { id: "rpm", name: "Revolutions per minute", sym: "rpm", factor: 1 / 60 },
+            { id: "rps", name: "Revolutions per second", sym: "rps", factor: 1 },
+            { id: "rad/s", name: "Radians per second", sym: "rad/s", factor: 1 / (2 * Math.PI) }
+          ]
+        },
+        {
+          id: "css_units",
+          name: "CSS / Typography (96 DPI)",
+          emoji: "🖥️",
+          branches: ["cs"],
+          desc: "W3C absolute web & print units anchored at 96 px = 1 in",
+          defaultFrom: "px",
+          defaultTo: "pt",
+          refs: ["1 in = 96 px = 72 pt (CSS)", "1 pt = 1.3333 px", "1 pc = 12 pt = 16 px"],
+          units: [
+            { id: "px", name: "CSS Pixel", sym: "px", factor: 1 },
+            { id: "pt", name: "Point (1/72 in)", sym: "pt", factor: 96 / 72 },
+            { id: "pc", name: "Pica (12 pt)", sym: "pc", factor: 96 / 6 },
+            { id: "in", name: "Inch", sym: "in", factor: 96 },
+            { id: "cm", name: "Centimeter", sym: "cm", factor: 96 / 2.54 },
+            { id: "mm", name: "Millimeter", sym: "mm", factor: 96 / 25.4 },
+            { id: "Q", name: "Quarter-millimeter", sym: "Q", factor: 96 / 101.6 }
+          ]
+        },
+
+        /* ===================== MECHANICAL ===================== */
+        {
+          id: "force",
+          name: "Force",
+          emoji: "💪",
+          branches: ["mech", "civil"],
+          desc: "Axial loads, thrust, weight force, and reactions in SI and imperial units",
+          defaultFrom: "kN",
+          defaultTo: "kip",
+          refs: ["1 kgf = 9.80665 N", "1 kip = 1000 lbf ≈ 4.44822 kN", "1 N = 10⁵ dyn"],
+          units: [
+            { id: "mN", name: "Millinewton", sym: "mN", factor: 1e-3 },
+            { id: "N", name: "Newton", sym: "N", factor: 1 },
+            { id: "kN", name: "Kilonewton", sym: "kN", factor: 1e3 },
+            { id: "MN", name: "Meganewton", sym: "MN", factor: 1e6 },
+            { id: "dyn", name: "Dyne", sym: "dyn", factor: 1e-5 },
+            { id: "kgf", name: "Kilogram-force", sym: "kgf", factor: G0 },
+            { id: "tf", name: "Metric tonne-force", sym: "tf", factor: G0 * 1000 },
+            { id: "ozf", name: "Ounce-force", sym: "ozf", factor: LBF / 16 },
+            { id: "lbf", name: "Pound-force", sym: "lbf", factor: LBF },
+            { id: "kip", name: "Kilopound-force (kip)", sym: "kip", factor: LBF * 1000 },
+            { id: "pdl", name: "Poundal", sym: "pdl", factor: LB * FT }
+          ]
+        },
+        {
+          id: "pressure",
+          name: "Pressure / Stress",
+          emoji: "🎯",
+          branches: ["mech", "civil"],
+          desc: "Fluid pressure, Young's modulus, yield strength, and soil bearing capacity",
+          defaultFrom: "MPa",
+          defaultTo: "psi",
+          refs: ["1 MPa = 1 N/mm² ≈ 145.038 psi", "1 atm = 101.325 kPa = 760 mmHg", "Structural steel E ≈ 200 GPa"],
+          units: [
+            { id: "Pa", name: "Pascal (N/m²)", sym: "Pa", factor: 1 },
+            { id: "kPa", name: "Kilopascal (kN/m²)", sym: "kPa", factor: 1e3 },
+            { id: "MPa", name: "Megapascal (N/mm²)", sym: "MPa", factor: 1e6 },
+            { id: "GPa", name: "Gigapascal", sym: "GPa", factor: 1e9 },
+            { id: "mbar", name: "Millibar", sym: "mbar", factor: 100 },
+            { id: "bar", name: "Bar", sym: "bar", factor: 1e5 },
+            { id: "atm", name: "Standard atmosphere", sym: "atm", factor: 101325 },
+            { id: "torr", name: "Torr / mmHg", sym: "mmHg", factor: 101325 / 760 },
+            { id: "inHg", name: "Inch of mercury", sym: "inHg", factor: (101325 / 760) * 25.4 },
+            { id: "mmH2O", name: "mm of water (4°C)", sym: "mmH₂O", factor: G0 },
+            { id: "psi", name: "Pound per sq. inch", sym: "psi", factor: LBF / (IN * IN) },
+            { id: "ksi", name: "Kip per sq. inch", sym: "ksi", factor: (LBF * 1000) / (IN * IN) },
+            { id: "psf", name: "Pound per sq. foot", sym: "psf", factor: LBF / (FT * FT) },
+            { id: "ksf", name: "Kip per sq. foot", sym: "ksf", factor: (LBF * 1000) / (FT * FT) },
+            { id: "kgf/cm2", name: "kgf per cm² (at)", sym: "kgf/cm²", factor: G0 * 1e4 },
+            { id: "kgf/m2", name: "kgf per m²", sym: "kgf/m²", factor: G0 }
+          ]
+        },
+        {
+          id: "energy",
+          name: "Energy / Work / Heat",
+          emoji: "⚡",
+          branches: ["mech", "common"],
+          desc: "Thermodynamic heat, mechanical work, electrical kWh, and particle eV",
+          defaultFrom: "kWh",
+          defaultTo: "MJ",
+          refs: ["1 kWh = 3.6 MJ exact", "1 cal (IT) = 4.1868 J exact", "1 BTU (IT) ≈ 1.05506 kJ"],
+          units: [
+            { id: "eV", name: "Electronvolt", sym: "eV", factor: 1.602176634e-19 },
+            { id: "erg", name: "Erg", sym: "erg", factor: 1e-7 },
+            { id: "J", name: "Joule", sym: "J", factor: 1 },
+            { id: "kJ", name: "Kilojoule", sym: "kJ", factor: 1e3 },
+            { id: "MJ", name: "Megajoule", sym: "MJ", factor: 1e6 },
+            { id: "GJ", name: "Gigajoule", sym: "GJ", factor: 1e9 },
+            { id: "Wh", name: "Watt-hour", sym: "Wh", factor: 3600 },
+            { id: "kWh", name: "Kilowatt-hour", sym: "kWh", factor: 3.6e6 },
+            { id: "MWh", name: "Megawatt-hour", sym: "MWh", factor: 3.6e9 },
+            { id: "cal", name: "Calorie (IT)", sym: "cal", factor: CAL_IT },
+            { id: "kcal", name: "Kilocalorie (IT)", sym: "kcal", factor: CAL_IT * 1000 },
+            { id: "BTU", name: "British Thermal Unit (IT)", sym: "BTU", factor: BTU_IT },
+            { id: "therm", name: "Therm (US)", sym: "thm", factor: BTU_IT * 1e5 },
+            { id: "ftlbf", name: "Foot-pound force", sym: "ft·lbf", factor: LBF * FT }
+          ]
+        },
+        {
+          id: "power",
+          name: "Power / HVAC",
+          emoji: "🔥",
+          branches: ["mech", "common"],
+          desc: "Engines, turbines, electrical loads, and refrigeration tonnage",
+          defaultFrom: "kW",
+          defaultTo: "hp",
+          refs: ["1 hp (mech) = 745.7 W", "1 PS (metric hp) = 735.5 W", "1 TR = 12,000 BTU/h = 3.5169 kW"],
+          units: [
+            { id: "mW", name: "Milliwatt", sym: "mW", factor: 1e-3 },
+            { id: "W", name: "Watt", sym: "W", factor: 1 },
+            { id: "kW", name: "Kilowatt", sym: "kW", factor: 1e3 },
+            { id: "MW", name: "Megawatt", sym: "MW", factor: 1e6 },
+            { id: "GW", name: "Gigawatt", sym: "GW", factor: 1e9 },
+            { id: "hp", name: "Horsepower (mech)", sym: "hp", factor: 550 * LBF * FT },
+            { id: "PS", name: "Horsepower (metric)", sym: "PS", factor: 75 * G0 },
+            { id: "BTU/h", name: "BTU per hour", sym: "BTU/h", factor: BTU_IT / 3600 },
+            { id: "TR", name: "Ton of refrigeration", sym: "TR", factor: (BTU_IT * 12000) / 3600 },
+            { id: "ftlbf/s", name: "Foot-lbf per second", sym: "ft·lbf/s", factor: LBF * FT },
+            { id: "kcal/h", name: "Kilocalorie per hour", sym: "kcal/h", factor: (CAL_IT * 1000) / 3600 }
+          ]
+        },
+        {
+          id: "torque",
+          name: "Torque / Bending Moment",
+          emoji: "🔧",
+          branches: ["mech", "civil"],
+          desc: "Shaft torque, bolt tightening, and structural beam bending moments",
+          defaultFrom: "N·m",
+          defaultTo: "lbf·ft",
+          refs: ["1 kN·m ≈ 0.73756 kip·ft", "1 N·m ≈ 8.85075 lbf·in", "1 kgf·m = 9.80665 N·m"],
+          units: [
+            { id: "N·mm", name: "Newton-millimeter", sym: "N·mm", factor: 1e-3 },
+            { id: "N·cm", name: "Newton-centimeter", sym: "N·cm", factor: 1e-2 },
+            { id: "N·m", name: "Newton-meter", sym: "N·m", factor: 1 },
+            { id: "kN·m", name: "Kilonewton-meter", sym: "kN·m", factor: 1e3 },
+            { id: "MN·m", name: "Meganewton-meter", sym: "MN·m", factor: 1e6 },
+            { id: "kgf·cm", name: "kgf-centimeter", sym: "kgf·cm", factor: G0 * 1e-2 },
+            { id: "kgf·m", name: "kgf-meter", sym: "kgf·m", factor: G0 },
+            { id: "ozf·in", name: "Ounce-force-inch", sym: "ozf·in", factor: (LBF / 16) * IN },
+            { id: "lbf·in", name: "Pound-force-inch", sym: "lbf·in", factor: LBF * IN },
+            { id: "lbf·ft", name: "Pound-force-foot", sym: "lbf·ft", factor: LBF * FT },
+            { id: "kip·ft", name: "Kip-foot", sym: "kip·ft", factor: LBF * 1000 * FT },
+            { id: "kip·in", name: "Kip-inch", sym: "kip·in", factor: LBF * 1000 * IN }
+          ]
+        },
+        {
+          id: "density",
+          name: "Density",
+          emoji: "🧱",
+          branches: ["mech", "civil"],
+          desc: "Bulk material density of fluids, metals, concrete, and aggregates",
+          defaultFrom: "kg/m3",
+          defaultTo: "lb/ft3",
+          refs: ["Water ≈ 1000 kg/m³", "Concrete ≈ 2400 kg/m³", "Steel ≈ 7850 kg/m³"],
+          units: [
+            { id: "kg/m3", name: "kg per cubic meter", sym: "kg/m³", factor: 1 },
+            { id: "g/cm3", name: "g per cm³ (g/mL)", sym: "g/cm³", factor: 1000 },
+            { id: "kg/L", name: "kg per liter", sym: "kg/L", factor: 1000 },
+            { id: "t/m3", name: "Metric tonne per m³", sym: "t/m³", factor: 1000 },
+            { id: "lb/ft3", name: "lb per cubic foot", sym: "lb/ft³", factor: LB / (FT ** 3) },
+            { id: "lb/in3", name: "lb per cubic inch", sym: "lb/in³", factor: LB / (IN ** 3) },
+            { id: "lb/gal", name: "lb per US gallon", sym: "lb/gal (US)", factor: LB / GAL_US },
+            { id: "slug/ft3", name: "Slug per cubic foot", sym: "slug/ft³", factor: (LBF / FT) / (FT ** 3) }
+          ]
+        },
+        {
+          id: "dyn_visc",
+          name: "Dynamic Viscosity",
+          emoji: "💧",
+          branches: ["mech"],
+          desc: "Absolute fluid viscosity (μ) for lubrication and CFD analysis",
+          defaultFrom: "Pa·s",
+          defaultTo: "cP",
+          refs: ["Water (20°C) ≈ 1.002 cP", "1 P = 0.1 Pa·s", "1 cP = 1 mPa·s"],
+          units: [
+            { id: "Pa·s", name: "Pascal-second (kg/m·s)", sym: "Pa·s", factor: 1 },
+            { id: "mPa·s", name: "Millipascal-second", sym: "mPa·s", factor: 1e-3 },
+            { id: "P", name: "Poise", sym: "P", factor: 0.1 },
+            { id: "cP", name: "Centipoise", sym: "cP", factor: 1e-3 },
+            { id: "lbf·s/ft2", name: "lbf·s per ft²", sym: "lbf·s/ft²", factor: LBF / (FT * FT) },
+            { id: "lbf·s/in2", name: "lbf·s per in² (reyn)", sym: "reyn", factor: LBF / (IN * IN) },
+            { id: "lb/ft·s", name: "lb per (ft·s)", sym: "lb/(ft·s)", factor: LB / FT }
+          ]
+        },
+        {
+          id: "kin_visc",
+          name: "Kinematic Viscosity",
+          emoji: "🌊",
+          branches: ["mech"],
+          desc: "Momentum diffusivity (ν = μ/ρ) for Reynolds number and oil grading",
+          defaultFrom: "cSt",
+          defaultTo: "m2/s",
+          refs: ["1 cSt = 1 mm²/s", "1 St = 1 cm²/s = 10⁻⁴ m²/s", "Water (20°C) ≈ 1.004 cSt"],
+          units: [
+            { id: "m2/s", name: "m² per second", sym: "m²/s", factor: 1 },
+            { id: "cm2/s", name: "cm² per second", sym: "cm²/s", factor: 1e-4 },
+            { id: "mm2/s", name: "mm² per second", sym: "mm²/s", factor: 1e-6 },
+            { id: "St", name: "Stokes", sym: "St", factor: 1e-4 },
+            { id: "cSt", name: "Centistokes", sym: "cSt", factor: 1e-6 },
+            { id: "ft2/s", name: "ft² per second", sym: "ft²/s", factor: FT * FT },
+            { id: "in2/s", name: "in² per second", sym: "in²/s", factor: IN * IN }
+          ]
+        },
+        {
+          id: "flow_vol",
+          name: "Volumetric Flow Rate",
+          emoji: "🚰",
+          branches: ["mech", "civil"],
+          desc: "Pipes, pumps, open-channel discharge, HVAC ducts, and stormwater",
+          defaultFrom: "m3/s",
+          defaultTo: "L/min",
+          refs: ["1 m³/s = 1000 L/s ≈ 35.315 cfs", "1 US gpm ≈ 3.785 L/min", "1 cfm ≈ 28.317 L/min"],
+          units: [
+            { id: "m3/s", name: "Cubic meter per sec (cumec)", sym: "m³/s", factor: 1 },
+            { id: "m3/min", name: "Cubic meter per min", sym: "m³/min", factor: 1 / 60 },
+            { id: "m3/h", name: "Cubic meter per hour", sym: "m³/h", factor: 1 / 3600 },
+            { id: "L/s", name: "Liter per second", sym: "L/s", factor: 1e-3 },
+            { id: "L/min", name: "Liter per minute", sym: "L/min", factor: 1e-3 / 60 },
+            { id: "L/h", name: "Liter per hour", sym: "L/h", factor: 1e-3 / 3600 },
+            { id: "cfs", name: "Cubic foot per sec (cfs)", sym: "ft³/s", factor: FT ** 3 },
+            { id: "cfm", name: "Cubic foot per min (cfm)", sym: "cfm", factor: (FT ** 3) / 60 },
+            { id: "gpm", name: "US gallon per min (gpm)", sym: "gpm (US)", factor: GAL_US / 60 },
+            { id: "gph", name: "US gallon per hour", sym: "gph (US)", factor: GAL_US / 3600 },
+            { id: "bpd", name: "Oil barrel per day", sym: "bbl/d", factor: (GAL_US * 42) / 86400 }
+          ]
+        },
+        {
+          id: "flow_mass",
+          name: "Mass Flow Rate",
+          emoji: "🏭",
+          branches: ["mech"],
+          desc: "Turbine steam, combustion air, compressor throughput, and process lines",
+          defaultFrom: "kg/s",
+          defaultTo: "lb/h",
+          refs: ["1 kg/s = 3600 kg/h ≈ 7936.64 lb/h", "1 t/h = 0.2778 kg/s"],
+          units: [
+            { id: "g/s", name: "Gram per second", sym: "g/s", factor: 1e-3 },
+            { id: "kg/s", name: "Kilogram per second", sym: "kg/s", factor: 1 },
+            { id: "kg/min", name: "Kilogram per minute", sym: "kg/min", factor: 1 / 60 },
+            { id: "kg/h", name: "Kilogram per hour", sym: "kg/h", factor: 1 / 3600 },
+            { id: "t/h", name: "Metric tonne per hour", sym: "t/h", factor: 1000 / 3600 },
+            { id: "lb/s", name: "Pound per second", sym: "lb/s", factor: LB },
+            { id: "lb/min", name: "Pound per minute", sym: "lb/min", factor: LB / 60 },
+            { id: "lb/h", name: "Pound per hour", sym: "lb/h", factor: LB / 3600 },
+            { id: "ton/h", name: "Short ton per hour (US)", sym: "ton/h", factor: (LB * 2000) / 3600 }
+          ]
+        },
+        {
+          id: "therm_cond",
+          name: "Thermal Conductivity",
+          emoji: "♨️",
+          branches: ["mech", "civil"],
+          desc: "Insulation, walls, heat exchangers, and conductive heat transfer (k)",
+          defaultFrom: "W/(m·K)",
+          defaultTo: "BTU/(h·ft·F)",
+          refs: ["Copper ≈ 400 W/(m·K)", "Concrete ≈ 1.4–1.7 W/(m·K)", "Mineral wool ≈ 0.04 W/(m·K)"],
+          units: [
+            { id: "W/(m·K)", name: "W/(m·K)", sym: "W/(m·K)", factor: 1 },
+            { id: "W/(cm·K)", name: "W/(cm·K)", sym: "W/(cm·K)", factor: 100 },
+            { id: "kW/(m·K)", name: "kW/(m·K)", sym: "kW/(m·K)", factor: 1000 },
+            { id: "kcal/(h·m·C)", name: "kcal/(h·m·°C)", sym: "kcal/(h·m·°C)", factor: (CAL_IT * 1000) / 3600 },
+            { id: "BTU/(h·ft·F)", name: "BTU/(h·ft·°F)", sym: "BTU/(h·ft·°F)", factor: BTU_IT / (3600 * FT * (5 / 9)) },
+            { id: "BTU·in/(h·ft2·F)", name: "BTU·in/(h·ft²·°F)", sym: "BTU·in/(h·ft²·°F)", factor: (BTU_IT * IN) / (3600 * FT * FT * (5 / 9)) }
+          ]
+        },
+        {
+          id: "spec_heat",
+          name: "Specific Heat Capacity",
+          emoji: "🌡",
+          branches: ["mech"],
+          desc: "Specific heat (cₚ, cᵥ) for thermodynamics and thermal mass calculations",
+          defaultFrom: "kJ/(kg·K)",
+          defaultTo: "BTU/(lb·F)",
+          refs: ["Water ≈ 4.184 kJ/(kg·K)", "Air (cₚ) ≈ 1.005 kJ/(kg·K)", "1 kcal/(kg·°C) = 1 BTU/(lb·°F)"],
+          units: [
+            { id: "J/(kg·K)", name: "J/(kg·K)", sym: "J/(kg·K)", factor: 1 },
+            { id: "kJ/(kg·K)", name: "kJ/(kg·K) = J/(g·°C)", sym: "kJ/(kg·K)", factor: 1000 },
+            { id: "cal/(g·C)", name: "cal/(g·°C)", sym: "cal/(g·°C)", factor: CAL_IT * 1000 },
+            { id: "kcal/(kg·C)", name: "kcal/(kg·°C)", sym: "kcal/(kg·°C)", factor: CAL_IT * 1000 },
+            { id: "BTU/(lb·F)", name: "BTU/(lb·°F)", sym: "BTU/(lb·°F)", factor: BTU_IT / (LB * (5 / 9)) }
+          ]
+        },
+        {
+          id: "fuel_econ",
+          name: "Fuel Economy",
+          emoji: "⛽",
+          branches: ["mech", "common"],
+          desc: "Inverse relationship between distance/volume and L/100km consumption",
+          defaultFrom: "mpg_us",
+          defaultTo: "L/100km",
+          nonlinear: true,
+          refs: ["L/100km = 235.2146 / mpg (US)", "1 km/L ≈ 2.35215 mpg (US)", "Inverse scale (positive values)"],
+          units: [
+            { id: "km/L", name: "Kilometers per liter", sym: "km/L", toBase: v => v, fromBase: v => v },
+            { id: "L/100km", name: "Liters per 100 km", sym: "L/100km", toBase: v => v === 0 ? NaN : 100 / v, fromBase: v => v === 0 ? NaN : 100 / v },
+            { id: "mpg_us", name: "Miles per gallon (US)", sym: "mpg (US)", toBase: v => v * (MI / 1000) / (GAL_US * 1000), fromBase: v => v * (GAL_US * 1000) / (MI / 1000) },
+            { id: "mpg_uk", name: "Miles per gallon (UK)", sym: "mpg (UK)", toBase: v => v * (MI / 1000) / (GAL_UK * 1000), fromBase: v => v * (GAL_UK * 1000) / (MI / 1000) }
+          ]
+        },
+
+        /* ===================== CIVIL / STRUCTURAL ===================== */
+        {
+          id: "line_load",
+          name: "Distributed Load (Line)",
+          emoji: "🌉",
+          branches: ["civil"],
+          desc: "Uniformly distributed loads (UDL) on beams, lintels, and bridges",
+          defaultFrom: "kN/m",
+          defaultTo: "kip/ft",
+          refs: ["1 kN/m ≈ 68.522 lbf/ft", "1 kip/ft ≈ 14.594 kN/m", "1 N/mm = 1 kN/m"],
+          units: [
+            { id: "N/m", name: "Newton per meter", sym: "N/m", factor: 1 },
+            { id: "kN/m", name: "Kilonewton per meter (N/mm)", sym: "kN/m", factor: 1e3 },
+            { id: "MN/m", name: "Meganewton per meter", sym: "MN/m", factor: 1e6 },
+            { id: "kgf/m", name: "kgf per meter", sym: "kgf/m", factor: G0 },
+            { id: "tf/m", name: "Metric tonne-force per m", sym: "tf/m", factor: G0 * 1000 },
+            { id: "lbf/ft", name: "Pound-force per foot (plf)", sym: "lbf/ft", factor: LBF / FT },
+            { id: "kip/ft", name: "Kip per foot (klf)", sym: "kip/ft", factor: (LBF * 1000) / FT },
+            { id: "lbf/in", name: "Pound-force per inch", sym: "lbf/in", factor: LBF / IN },
+            { id: "kip/in", name: "Kip per inch", sym: "kip/in", factor: (LBF * 1000) / IN }
+          ]
+        },
+        {
+          id: "unit_weight",
+          name: "Specific Weight (γ)",
+          emoji: "🏗️",
+          branches: ["civil", "mech"],
+          desc: "Soil, concrete, and fluid unit weight (γ = ρ·g) for geotech & hydraulics",
+          defaultFrom: "kN/m3",
+          defaultTo: "lbf/ft3",
+          refs: ["Water γw = 9.807 kN/m³ (62.4 pcf)", "RCC ≈ 25 kN/m³", "Plain concrete ≈ 24 kN/m³"],
+          units: [
+            { id: "N/m3", name: "Newton per m³", sym: "N/m³", factor: 1 },
+            { id: "kN/m3", name: "Kilonewton per m³", sym: "kN/m³", factor: 1e3 },
+            { id: "MN/m3", name: "Meganewton per m³", sym: "MN/m³", factor: 1e6 },
+            { id: "kgf/m3", name: "kgf per m³", sym: "kgf/m³", factor: G0 },
+            { id: "lbf/ft3", name: "Pound-force per ft³ (pcf)", sym: "pcf", factor: LBF / (FT ** 3) },
+            { id: "kip/ft3", name: "Kip per ft³ (kcf)", sym: "kcf", factor: (LBF * 1000) / (FT ** 3) },
+            { id: "lbf/in3", name: "Pound-force per in³ (pci)", sym: "pci", factor: LBF / (IN ** 3) }
+          ]
+        },
+        {
+          id: "inertia_area",
+          name: "Moment of Inertia (I)",
+          emoji: "📊",
+          branches: ["civil", "mech"],
+          desc: "Second moment of area for beam deflection and column buckling",
+          defaultFrom: "cm4",
+          defaultTo: "in4",
+          refs: ["1 m⁴ = 10⁸ cm⁴ = 10¹² mm⁴", "1 in⁴ ≈ 41.6231 cm⁴"],
+          units: [
+            { id: "mm4", name: "Millimeter⁴", sym: "mm⁴", factor: 1e-12 },
+            { id: "cm4", name: "Centimeter⁴", sym: "cm⁴", factor: 1e-8 },
+            { id: "m4", name: "Meter⁴", sym: "m⁴", factor: 1 },
+            { id: "in4", name: "Inch⁴", sym: "in⁴", factor: IN ** 4 },
+            { id: "ft4", name: "Foot⁴", sym: "ft⁴", factor: FT ** 4 }
+          ]
+        },
+        {
+          id: "sec_modulus",
+          name: "Section Modulus (Z / S)",
+          emoji: "📐",
+          branches: ["civil", "mech"],
+          desc: "Elastic and plastic section modulus (S = I/c) for bending stress σ = M/S",
+          defaultFrom: "cm3",
+          defaultTo: "in3",
+          refs: ["1 m³ = 10⁶ cm³ = 10⁹ mm³", "1 in³ ≈ 16.3871 cm³"],
+          units: [
+            { id: "mm3", name: "Millimeter³", sym: "mm³", factor: 1e-9 },
+            { id: "cm3", name: "Centimeter³", sym: "cm³", factor: 1e-6 },
+            { id: "m3", name: "Meter³", sym: "m³", factor: 1 },
+            { id: "in3", name: "Inch³", sym: "in³", factor: IN ** 3 },
+            { id: "ft3", name: "Foot³", sym: "ft³", factor: FT ** 3 }
+          ]
+        },
+        {
+          id: "permeability",
+          name: "Hydraulic Conductivity (k)",
+          emoji: "🏜️",
+          branches: ["civil"],
+          desc: "Soil permeability coefficient (Darcy's Law) for seepage & groundwater",
+          defaultFrom: "cm/s",
+          defaultTo: "m/day",
+          refs: ["Gravel: 1–10⁻² m/s", "Sand: 10⁻²–10⁻⁵ m/s", "Clay: < 10⁻⁷ m/s"],
+          units: [
+            { id: "m/s", name: "Meter per second", sym: "m/s", factor: 1 },
+            { id: "cm/s", name: "Centimeter per second", sym: "cm/s", factor: 1e-2 },
+            { id: "mm/s", name: "Millimeter per second", sym: "mm/s", factor: 1e-3 },
+            { id: "m/day", name: "Meter per day", sym: "m/day", factor: 1 / 86400 },
+            { id: "ft/s", name: "Foot per second", sym: "ft/s", factor: FT },
+            { id: "ft/day", name: "Foot per day", sym: "ft/day", factor: FT / 86400 },
+            { id: "in/h", name: "Inch per hour", sym: "in/h", factor: IN / 3600 }
+          ]
+        },
+        {
+          id: "slope",
+          name: "Slope / Grade",
+          emoji: "⛰️",
+          branches: ["civil"],
+          desc: "Road grades, pipe invert slopes, roofs, and embankments",
+          defaultFrom: "pct",
+          defaultTo: "deg",
+          nonlinear: true,
+          refs: ["100% grade = 45° = 12:12", "1:100 = 1% = 10‰", "1 in/ft ≈ 8.333%"],
+          units: [
+            { id: "ratio", name: "Rise / Run (m/m, ft/ft)", sym: "ratio", toBase: v => v, fromBase: v => v },
+            { id: "pct", name: "Percent grade (%)", sym: "%", toBase: v => v / 100, fromBase: v => v * 100 },
+            { id: "permil", name: "Per mille (‰)", sym: "‰", toBase: v => v / 1000, fromBase: v => v * 1000 },
+            { id: "deg", name: "Angle (degrees)", sym: "°", toBase: v => Math.tan(v * Math.PI / 180), fromBase: v => Math.atan(v) * 180 / Math.PI },
+            { id: "rad", name: "Angle (radians)", sym: "rad", toBase: v => Math.tan(v), fromBase: v => Math.atan(v) },
+            { id: "in/ft", name: "Inches per foot (roof pitch)", sym: "in/ft", toBase: v => v / 12, fromBase: v => v * 12 },
+            { id: "ft/mi", name: "Feet per mile", sym: "ft/mi", toBase: v => v / 5280, fromBase: v => v * 5280 }
+          ]
+        },
+        {
+          id: "civil_calc",
+          name: "Steel & Concrete Calc",
+          emoji: "🏗️",
+          branches: ["civil"],
+          desc: "Quick structural rebar weight (d²/162.16 kg/m) and concrete mix material estimator",
+          special: "civil_calc",
+          refs: ["Steel density = 7850 kg/m³", "1 cement bag = 50 kg ≈ 0.0347 m³", "Typical dry factor = 1.54"]
+        },
+
+        /* ===================== ELECTRICAL / ECE ===================== */
+        {
+          id: "voltage",
+          name: "Voltage",
+          emoji: "🔋",
+          branches: ["ece"],
+          desc: "Electric potential difference across microelectronics to HV transmission lines",
+          defaultFrom: "V",
+          defaultTo: "mV",
+          refs: ["USB = 5 V", "Mains = 120 V / 230 V RMS", "1 kV = 1000 V"],
+          units: [
+            { id: "nV", name: "Nanovolt", sym: "nV", factor: 1e-9 },
+            { id: "uV", name: "Microvolt", sym: "µV", factor: 1e-6 },
+            { id: "mV", name: "Millivolt", sym: "mV", factor: 1e-3 },
+            { id: "V", name: "Volt", sym: "V", factor: 1 },
+            { id: "kV", name: "Kilovolt", sym: "kV", factor: 1e3 },
+            { id: "MV", name: "Megavolt", sym: "MV", factor: 1e6 }
+          ]
+        },
+        {
+          id: "current",
+          name: "Electric Current",
+          emoji: "⚡",
+          branches: ["ece"],
+          desc: "Bias currents in op-amps, PCB traces, motors, and power grids",
+          defaultFrom: "A",
+          defaultTo: "mA",
+          refs: ["1 A = 1 C/s", "Typical LED ≈ 20 mA", "1 kA = 1000 A"],
+          units: [
+            { id: "pA", name: "Picoampere", sym: "pA", factor: 1e-12 },
+            { id: "nA", name: "Nanoampere", sym: "nA", factor: 1e-9 },
+            { id: "uA", name: "Microampere", sym: "µA", factor: 1e-6 },
+            { id: "mA", name: "Milliampere", sym: "mA", factor: 1e-3 },
+            { id: "A", name: "Ampere", sym: "A", factor: 1 },
+            { id: "kA", name: "Kiloampere", sym: "kA", factor: 1e3 }
+          ]
+        },
+        {
+          id: "resistance",
+          name: "Resistance",
+          emoji: "🎛️",
+          branches: ["ece"],
+          desc: "Trace resistance, resistors, insulation resistance, and impedance magnitude",
+          defaultFrom: "kOhm",
+          defaultTo: "Ohm",
+          refs: ["1 Ω = 1 V/A", "Standard RF coax = 50 Ω / 75 Ω", "1 MΩ = 1000 kΩ"],
+          units: [
+            { id: "uOhm", name: "Microohm", sym: "µΩ", factor: 1e-6 },
+            { id: "mOhm", name: "Milliohm", sym: "mΩ", factor: 1e-3 },
+            { id: "Ohm", name: "Ohm", sym: "Ω", factor: 1 },
+            { id: "kOhm", name: "Kiloohm", sym: "kΩ", factor: 1e3 },
+            { id: "MOhm", name: "Megaohm", sym: "MΩ", factor: 1e6 },
+            { id: "GOhm", name: "Gigaohm", sym: "GΩ", factor: 1e9 }
+          ]
+        },
+        {
+          id: "conductance",
+          name: "Conductance",
+          emoji: "🔌",
+          branches: ["ece"],
+          desc: "Reciprocal of resistance (G = 1/R) for circuits and water quality EC",
+          defaultFrom: "mS",
+          defaultTo: "uS",
+          refs: ["1 S = 1 mho = 1 Ω⁻¹", "1 mS = 1000 µS"],
+          units: [
+            { id: "uS", name: "Microsiemens", sym: "µS", factor: 1e-6 },
+            { id: "mS", name: "Millisiemens", sym: "mS", factor: 1e-3 },
+            { id: "S", name: "Siemens (mho)", sym: "S", factor: 1 },
+            { id: "kS", name: "Kilosiemens", sym: "kS", factor: 1e3 }
+          ]
+        },
+        {
+          id: "capacitance",
+          name: "Capacitance",
+          emoji: "🪫",
+          branches: ["ece"],
+          desc: "Decoupling capacitors, timing RC networks, RF filters, and supercapacitors",
+          defaultFrom: "uF",
+          defaultTo: "nF",
+          refs: ["1 µF = 1000 nF = 10⁶ pF", "104 ceramic cap = 100 nF = 0.1 µF"],
+          units: [
+            { id: "pF", name: "Picofarad", sym: "pF", factor: 1e-12 },
+            { id: "nF", name: "Nanofarad", sym: "nF", factor: 1e-9 },
+            { id: "uF", name: "Microfarad", sym: "µF", factor: 1e-6 },
+            { id: "mF", name: "Millifarad", sym: "mF", factor: 1e-3 },
+            { id: "F", name: "Farad", sym: "F", factor: 1 }
+          ]
+        },
+        {
+          id: "inductance",
+          name: "Inductance",
+          emoji: "🌀",
+          branches: ["ece"],
+          desc: "RF coils, SMPS buck/boost inductors, transformers, and parasitics",
+          defaultFrom: "mH",
+          defaultTo: "uH",
+          refs: ["1 H = 1 Wb/A = 1 V·s/A", "1 mH = 1000 µH"],
+          units: [
+            { id: "nH", name: "Nanohenry", sym: "nH", factor: 1e-9 },
+            { id: "uH", name: "Microhenry", sym: "µH", factor: 1e-6 },
+            { id: "mH", name: "Millihenry", sym: "mH", factor: 1e-3 },
+            { id: "H", name: "Henry", sym: "H", factor: 1 }
+          ]
+        },
+        {
+          id: "charge",
+          name: "Electric Charge",
+          emoji: "🔋",
+          branches: ["ece", "common"],
+          desc: "Electrostatic charge and battery capacity ratings (mAh, Ah)",
+          defaultFrom: "mAh",
+          defaultTo: "C",
+          refs: ["1 Ah = 3600 C", "1 mAh = 3.6 C", "e ≈ 1.602×10⁻¹⁹ C"],
+          units: [
+            { id: "pC", name: "Picocoulomb", sym: "pC", factor: 1e-12 },
+            { id: "nC", name: "Nanocoulomb", sym: "nC", factor: 1e-9 },
+            { id: "uC", name: "Microcoulomb", sym: "µC", factor: 1e-6 },
+            { id: "mC", name: "Millicoulomb", sym: "mC", factor: 1e-3 },
+            { id: "C", name: "Coulomb", sym: "C", factor: 1 },
+            { id: "mAh", name: "Milliampere-hour", sym: "mAh", factor: 3.6 },
+            { id: "Ah", name: "Ampere-hour", sym: "Ah", factor: 3600 },
+            { id: "kAh", name: "Kiloampere-hour", sym: "kAh", factor: 3.6e6 }
+          ]
+        },
+        {
+          id: "mag_flux",
+          name: "Magnetic Flux",
+          emoji: "🧲",
+          branches: ["ece"],
+          desc: "Total magnetic field lines passing through a core or surface (Φ)",
+          defaultFrom: "Wb",
+          defaultTo: "Mx",
+          refs: ["1 Wb = 10⁸ Maxwell (Mx)", "1 Wb = 1 V·s = 1 T·m²"],
+          units: [
+            { id: "Mx", name: "Maxwell (CGS)", sym: "Mx", factor: 1e-8 },
+            { id: "uWb", name: "Microweber", sym: "µWb", factor: 1e-6 },
+            { id: "mWb", name: "Milliweber", sym: "mWb", factor: 1e-3 },
+            { id: "Wb", name: "Weber", sym: "Wb", factor: 1 }
+          ]
+        },
+        {
+          id: "mag_density",
+          name: "Magnetic Flux Density (B)",
+          emoji: "🧭",
+          branches: ["ece"],
+          desc: "Core saturation, MRI magnets, Hall sensors, and Earth's magnetic field",
+          defaultFrom: "mT",
+          defaultTo: "G",
+          refs: ["1 T = 10,000 Gauss (G)", "Earth's field ≈ 25–65 µT (0.25–0.65 G)"],
+          units: [
+            { id: "nT", name: "Nanotesla", sym: "nT", factor: 1e-9 },
+            { id: "uT", name: "Microtesla", sym: "µT", factor: 1e-6 },
+            { id: "mT", name: "Millitesla", sym: "mT", factor: 1e-3 },
+            { id: "T", name: "Tesla", sym: "T", factor: 1 },
+            { id: "G", name: "Gauss (CGS)", sym: "G", factor: 1e-4 },
+            { id: "mG", name: "Milligauss", sym: "mG", factor: 1e-7 }
+          ]
+        },
+        {
+          id: "rf_power",
+          name: "RF / Signal Power (dBm)",
+          emoji: "📶",
+          branches: ["ece", "cs"],
+          desc: "Logarithmic power ratios for wireless links, Wi-Fi, optical fiber, and audio",
+          defaultFrom: "dBm",
+          defaultTo: "mW",
+          nonlinear: true,
+          refs: ["0 dBm = 1 mW", "30 dBm = 1 W = 0 dBW", "+3 dB ≈ 2× power"],
+          units: [
+            { id: "uW", name: "Microwatt", sym: "µW", toBase: v => v * 1e-6, fromBase: v => v * 1e6 },
+            { id: "mW", name: "Milliwatt", sym: "mW", toBase: v => v * 1e-3, fromBase: v => v * 1e3 },
+            { id: "W", name: "Watt", sym: "W", toBase: v => v, fromBase: v => v },
+            { id: "kW", name: "Kilowatt", sym: "kW", toBase: v => v * 1e3, fromBase: v => v * 1e-3 },
+            { id: "dBm", name: "Decibel-milliwatt", sym: "dBm", toBase: v => Math.pow(10, (v - 30) / 10), fromBase: v => v <= 0 ? NaN : 10 * Math.log10(v) + 30 },
+            { id: "dBW", name: "Decibel-watt", sym: "dBW", toBase: v => Math.pow(10, v / 10), fromBase: v => v <= 0 ? NaN : 10 * Math.log10(v) }
+          ],
+          formulaHint: (f, t) => {
+            if (t === "dBm") return "dBm = 10 × log₁₀(P_mW)";
+            if (f === "dBm") return "P_mW = 10^(dBm / 10)";
+            if (t === "dBW") return "dBW = 10 × log₁₀(P_W)";
+            if (f === "dBW") return "P_W = 10^(dBW / 10)";
+            return "Logarithmic power conversion via Watts";
+          }
+        },
+        {
+          id: "illuminance",
+          name: "Illuminance (Light)",
+          emoji: "💡",
+          branches: ["ece", "civil"],
+          desc: "Workplace, street, and architectural lighting levels",
+          defaultFrom: "lx",
+          defaultTo: "fc",
+          refs: ["1 lx = 1 lm/m²", "1 fc = 1 lm/ft² ≈ 10.7639 lx", "Office ≈ 300–500 lx"],
+          units: [
+            { id: "lx", name: "Lux (lm/m²)", sym: "lx", factor: 1 },
+            { id: "fc", name: "Foot-candle (lm/ft²)", sym: "fc", factor: 1 / (FT * FT) },
+            { id: "ph", name: "Phot (lm/cm²)", sym: "ph", factor: 1e4 }
+          ]
+        }
+      ];
+
+      /* ===================== STATE ===================== */
+      const state = {
+        branch: "common",
+        search: "",
+        catId: "length",
+        fromUnit: "m",
+        toUnit: "ft",
+        precision: "auto",
+        sci: false,
+        history: loadJSON("engiconvert_history", []),
+        theme: localStorage.getItem("engiconvert_theme") ||
+          (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      /* ===================== DOM ===================== */
+      const $ = id => document.getElementById(id);
+      const catListEl = $("catList");
+      const catCountEl = $("catCount");
+      const catTitleEl = $("catTitle");
+      const catDescEl = $("catDesc");
+      const catBranchesEl = $("catBranches");
+      const fromValueEl = $("fromValue");
+      const toValueEl = $("toValue");
+      const fromUnitEl = $("fromUnit");
+      const toUnitEl = $("toUnit");
+      const formulaTextEl = $("formulaText");
+      const formulaNoteEl = $("formulaNote");
+      const refStripEl = $("refStrip");
+      const allUnitsGridEl = $("allUnitsGrid");
+      const allUnitsCardEl = $("allUnitsCard");
+      const standardViewEl = $("standardView");
+      const baseViewEl = $("baseView");
+      const civilCalcViewEl = $("civilCalcView");
+      const numericControlsEl = $("numericControls");
+      const historyListEl = $("historyList");
+      const searchInputEl = $("searchInput");
+      const toastEl = $("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+      }
+
+      function applyTheme(t) {
+        state.theme = t;
+        document.documentElement.setAttribute("data-theme", t);
+        $("themeBtn").textContent = t === "dark" ? "☀️" : "🌙";
+        localStorage.setItem("engiconvert_theme", t);
+      }
+
+      /* ===================== MATH & FORMATTING ===================== */
+      function getCategory(id) {
+        return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+      }
+
+      function convertValue(cat, value, fromId, toId) {
+        if (!Number.isFinite(value)) return NaN;
+        if (fromId === toId) return value;
+        const uFrom = cat.units.find(u => u.id === fromId);
+        const uTo = cat.units.find(u => u.id === toId);
+        if (!uFrom || !uTo) return NaN;
+        if (cat.nonlinear) {
+          return uTo.fromBase(uFrom.toBase(value));
+        }
+        return (value * uFrom.factor) / uTo.factor;
+      }
+
+      function formatNumber(n) {
+        if (!Number.isFinite(n)) return "—";
+        if (n === 0) return "0";
+        const abs = Math.abs(n);
+
+        if (state.sci) {
+          const sig = state.precision === "auto" ? 6 : Math.max(1, parseInt(state.precision, 10) - 1);
+          return n.toExponential(sig).replace(/\.?0+e/, "e");
+        }
+
+        if (state.precision !== "auto") {
+          const sig = parseInt(state.precision, 10);
+          const formatted = Number(n.toPrecision(sig));
+          if (Math.abs(formatted) >= 1e12 || (Math.abs(formatted) > 0 && Math.abs(formatted) < 1e-6)) {
+            return formatted.toExponential(Math.max(1, sig - 1)).replace(/\.?0+e/, "e");
+          }
+          return formatted.toString();
+        }
+
+        // Auto mode: clean engineering formatting
+        if (abs >= 1e12 || abs < 1e-7) {
+          return n.toExponential(6).replace(/\.?0+e/, "e");
+        }
+        // Round out binary float noise like 0.30000000000000004
+        const cleaned = Number(n.toPrecision(10));
+        if (abs >= 1e6) {
+          return cleaned.toLocaleString("en-US", { maximumFractionDigits: 4 });
+        }
+        if (abs >= 1000) {
+          return cleaned.toLocaleString("en-US", { maximumFractionDigits: 6 });
+        }
+        return cleaned.toString();
+      }
+
+      function parseInputNumber(raw) {
+        const cleaned = raw.trim().replace(/,/g, "");
+        if (cleaned === "" || cleaned === "-" || cleaned === "." || cleaned === "-.") return NaN;
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      /* ===================== RENDERING ===================== */
+      function getFilteredCategories() {
+        const q = state.search.trim().toLowerCase();
+        return CATEGORIES.filter(cat => {
+          const branchOk = state.branch === "all" || cat.branches.includes(state.branch);
+          if (!branchOk) return false;
+          if (!q) return true;
+          if (cat.name.toLowerCase().includes(q) || cat.desc.toLowerCase().includes(q)) return true;
+          if (cat.branches.some(b => BRANCH_META[b].label.toLowerCase().includes(q))) return true;
+          if (cat.units && cat.units.some(u => u.name.toLowerCase().includes(q) || u.sym.toLowerCase().includes(q) || u.id.toLowerCase().includes(q))) {
+            return true;
+          }
+          return false;
+        });
+      }
+
+      function renderSidebar() {
+        const list = getFilteredCategories();
+        const meta = BRANCH_META[state.branch] || BRANCH_META.common;
+        $("sidebarTitle").textContent = state.branch === "all" ? "All Units" : `${meta.label} Units`;
+        $("activeBranchLabel").textContent = meta.label;
+        $("activeBranchDot").className = `dot ${meta.dot}`;
+        catCountEl.textContent = list.length;
+        catListEl.innerHTML = "";
+        if (!list.length) {
+          const allHint = state.branch !== "all"
+            ? `<div style="margin-top:8px"><button type="button" class="mini-btn" id="searchAllBranchesBtn">Search all branches</button></div>`
+            : "";
+          catListEl.innerHTML = `<div class="empty-search">No categories or units match "<strong>${escapeHtml(state.search)}</strong>" in ${escapeHtml(meta.label)}.${allHint}</div>`;
+          const sab = $("searchAllBranchesBtn");
+          if (sab) sab.addEventListener("click", () => selectBranch("all"));
+          return;
+        }
+        list.forEach(cat => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-item" + (cat.id === state.catId ? " active" : "");
+          const primaryBranch = cat.branches[0];
+          const countText = cat.special === "base"
+            ? "BIN · OCT · DEC · HEX"
+            : cat.special === "civil_calc"
+              ? "Rebar · Concrete Mix"
+              : `${cat.units.length} units`;
+          btn.innerHTML = `
+            <div class="cat-item-left">
+              <span class="cat-emoji">${cat.emoji}</span>
+              <div style="min-width:0">
+                <div class="cat-name">${escapeHtml(cat.name)}</div>
+                <div class="cat-meta">${countText}</div>
+              </div>
+            </div>
+            <span class="cat-badge ${BRANCH_META[primaryBranch].badge}">${BRANCH_META[primaryBranch].label}</span>
+          `;
+          btn.addEventListener("click", () => selectCategory(cat.id));
+          catListEl.appendChild(btn);
+        });
+      }
+
+      function selectCategory(id, opts = {}) {
+        const cat = getCategory(id);
+        state.catId = cat.id;
+
+        if (!cat.special) {
+          state.fromUnit = opts.fromUnit && cat.units.some(u => u.id === opts.fromUnit)
+            ? opts.fromUnit
+            : cat.defaultFrom;
+          state.toUnit = opts.toUnit && cat.units.some(u => u.id === opts.toUnit)
+            ? opts.toUnit
+            : cat.defaultTo;
+          if (opts.value !== undefined) {
+            fromValueEl.value = String(opts.value);
+          }
+        }
+
+        renderSidebar();
+        renderActiveCategory();
+      }
+
+      function renderActiveCategory() {
+        const cat = getCategory(state.catId);
+        catTitleEl.textContent = `${cat.emoji} ${cat.name}`;
+        catDescEl.textContent = cat.desc;
+        catBranchesEl.innerHTML = cat.branches.map(b =>
+          `<span class="cat-badge ${BRANCH_META[b].badge}">${BRANCH_META[b].label}</span>`
+        ).join("");
+
+        refStripEl.innerHTML = (cat.refs || []).map(r =>
+          `<span class="ref-pill mono">${escapeHtml(r)}</span>`
+        ).join("");
+
+        if (cat.special === "base") {
+          standardViewEl.style.display = "none";
+          numericControlsEl.style.display = "none";
+          allUnitsCardEl.style.display = "none";
+          civilCalcViewEl.style.display = "none";
+          baseViewEl.style.display = "block";
+          updateBaseFrom("10");
+          return;
+        }
+
+        if (cat.special === "civil_calc") {
+          standardViewEl.style.display = "none";
+          numericControlsEl.style.display = "none";
+          allUnitsCardEl.style.display = "none";
+          baseViewEl.style.display = "none";
+          civilCalcViewEl.style.display = "block";
+          updateRebarCalc();
+          updateConcreteCalc();
+          return;
+        }
+
+        standardViewEl.style.display = "block";
+        numericControlsEl.style.display = "flex";
+        allUnitsCardEl.style.display = "block";
+        baseViewEl.style.display = "none";
+        civilCalcViewEl.style.display = "none";
+
+        const optionsHtml = cat.units.map(u =>
+          `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(u.sym)})</option>`
+        ).join("");
+        fromUnitEl.innerHTML = optionsHtml;
+        toUnitEl.innerHTML = optionsHtml;
+        fromUnitEl.value = state.fromUnit;
+        toUnitEl.value = state.toUnit;
+
+        updateConversion();
+      }
+
+      function updateConversion() {
+        const cat = getCategory(state.catId);
+        if (cat.special) return;
+
+        const val = parseInputNumber(fromValueEl.value);
+        const uFrom = cat.units.find(u => u.id === state.fromUnit);
+        const uTo = cat.units.find(u => u.id === state.toUnit);
+
+        if (Number.isNaN(val)) {
+          toValueEl.value = "";
+        } else {
+          const out = convertValue(cat, val, state.fromUnit, state.toUnit);
+          toValueEl.value = formatNumber(out);
+        }
+
+        // Formula bar
+        if (cat.formulaHint) {
+          formulaTextEl.textContent = cat.formulaHint(state.fromUnit, state.toUnit);
+          formulaNoteEl.textContent = state.fromUnit === state.toUnit ? "Same unit" : "";
+        } else if (cat.nonlinear) {
+          const one = convertValue(cat, 1, state.fromUnit, state.toUnit);
+          formulaTextEl.textContent = `1 ${uFrom.sym} → ${formatNumber(one)} ${uTo.sym}`;
+          formulaNoteEl.textContent = "Nonlinear conversion";
+        } else {
+          const factor = uFrom.factor / uTo.factor;
+          formulaTextEl.textContent = `1 ${uFrom.sym} = ${formatNumber(factor)} ${uTo.sym}`;
+          const inv = uTo.factor / uFrom.factor;
+          formulaNoteEl.textContent = `Inverse: 1 ${uTo.sym} = ${formatNumber(inv)} ${uFrom.sym}`;
+        }
+
+        renderAllUnitsTable(cat, val);
+      }
+
+      function renderAllUnitsTable(cat, val) {
+        allUnitsGridEl.innerHTML = "";
+        cat.units.forEach(u => {
+          const res = Number.isNaN(val) ? NaN : convertValue(cat, val, state.fromUnit, u.id);
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "unit-tile";
+          if (u.id === state.fromUnit) tile.classList.add("active-from");
+          else if (u.id === state.toUnit) tile.classList.add("active-to");
+          const formatted = Number.isNaN(res) ? "—" : formatNumber(res);
+          tile.innerHTML = `
+            <div class="unit-tile-top">
+              <span>${escapeHtml(u.name)}</span>
+              <strong class="mono">${escapeHtml(u.sym)}</strong>
+            </div>
+            <div class="unit-tile-val mono">${escapeHtml(formatted)}</div>
+          `;
+          tile.addEventListener("click", (e) => {
+            if (e.shiftKey) {
+              state.toUnit = u.id;
+              toUnitEl.value = u.id;
+              updateConversion();
+              showToast(`Target unit set to ${u.sym}`);
+            } else if (!Number.isNaN(res)) {
+              copyText(`${formatted} ${u.sym}`);
+            }
+          });
+          allUnitsGridEl.appendChild(tile);
+        });
+      }
+
+      /* ===================== NUMBER BASE (BigInt) ===================== */
+      const baseInputs = {
+        2: $("base2"),
+        8: $("base8"),
+        10: $("base10"),
+        16: $("base16")
+      };
+      const baseErrorEl = $("baseError");
+      const bitInfoEl = $("bitInfo");
+
+      function parseBigIntRadix(str, base) {
+        let s = str.trim().replace(/[\s_]/g, "");
+        if (!s) return null;
+        let neg = false;
+        if (s.startsWith("-")) { neg = true; s = s.slice(1); }
+        else if (s.startsWith("+")) { s = s.slice(1); }
+        if (!s) return null;
+
+        // Strip common prefixes
+        if (base === 16 && (s.startsWith("0x") || s.startsWith("0X"))) s = s.slice(2);
+        if (base === 2 && (s.startsWith("0b") || s.startsWith("0B"))) s = s.slice(2);
+        if (base === 8 && (s.startsWith("0o") || s.startsWith("0O"))) s = s.slice(2);
+        if (!s) return null;
+
+        const patterns = {
+          2: /^[01]+$/,
+          8: /^[0-7]+$/,
+          10: /^[0-9]+$/,
+          16: /^[0-9a-fA-F]+$/
+        };
+        if (!patterns[base].test(s)) {
+          throw new Error(`Invalid character for base ${base}`);
+        }
+        const prefix = base === 16 ? "0x" : base === 8 ? "0o" : base === 2 ? "0b" : "";
+        const val = BigInt(prefix + s);
+        return neg ? -val : val;
+      }
+
+      function groupBinary(bin) {
+        const neg = bin.startsWith("-");
+        const raw = neg ? bin.slice(1) : bin;
+        const pad = Math.ceil(raw.length / 4) * 4;
+        const padded = raw.padStart(pad, "0");
+        return (neg ? "-" : "") + padded.replace(/(.{4})(?=.)/g, "$1 ");
+      }
+
+      function updateBaseFrom(sourceBase) {
+        const base = Number(sourceBase);
+        Object.keys(baseInputs).forEach(b => {
+          document.querySelector(`[data-base-wrap="${b}"]`).classList.remove("invalid");
+        });
+        baseErrorEl.textContent = "";
+
+        const raw = baseInputs[base].value;
+        if (!raw.trim()) {
+          Object.keys(baseInputs).forEach(b => {
+            if (Number(b) !== base) baseInputs[b].value = "";
+          });
+          bitInfoEl.innerHTML = "Enter a value in any base.";
+          return;
+        }
+
+        let n;
+        try {
+          n = parseBigIntRadix(raw, base);
+        } catch (err) {
+          document.querySelector(`[data-base-wrap="${base}"]`).classList.add("invalid");
+          baseErrorEl.textContent = err.message;
+          return;
+        }
+        if (n === null) return;
+
+        if (base !== 2) baseInputs[2].value = n.toString(2);
+        if (base !== 8) baseInputs[8].value = n.toString(8);
+        if (base !== 10) baseInputs[10].value = n.toString(10);
+        if (base !== 16) baseInputs[16].value = n.toString(16).toUpperCase();
+
+        const absBits = (n < 0n ? -n : n).toString(2).length;
+        const minBytes = Math.ceil(Math.max(1, absBits) / 8);
+        const grouped = groupBinary(n.toString(2));
+        bitInfoEl.innerHTML = `
+          <div><strong>Grouped binary (4-bit nibbles):</strong> ${escapeHtml(grouped)}</div>
+          <div style="color:var(--text-muted)">Magnitude width: <strong>${absBits} bit${absBits === 1 ? "" : "s"}</strong> (${minBytes} byte${minBytes === 1 ? "" : "s"})</div>
+        `;
+      }
+
+      /* ===================== CIVIL CALCULATORS ===================== */
+      function statCard(label, val, sub = "") {
+        return `<div class="calc-stat"><div class="label">${escapeHtml(label)}</div><div class="val mono">${escapeHtml(val)}</div>${sub ? `<div class="sub mono">${escapeHtml(sub)}</div>` : ""}</div>`;
+      }
+
+      function updateRebarCalc() {
+        const d = parseFloat($("rebarDia").value);
+        const L = parseFloat($("rebarLen").value);
+        const n = parseFloat($("rebarQty").value);
+        const out = $("rebarResults");
+        if (!Number.isFinite(d) || !Number.isFinite(L) || !Number.isFinite(n) || d < 0 || L < 0 || n < 0) {
+          out.innerHTML = statCard("Result", "—", "Enter non-negative values");
+          return;
+        }
+        const unitWt = (d * d) / 162.162; // exact: pi/4 * d^2 * 7850 / 1e6
+        const totalLen = L * n;
+        const totalKg = unitWt * totalLen;
+        out.innerHTML = [
+          statCard("Unit Weight", `${unitWt.toFixed(3)} kg/m`, `${(unitWt * 0.671969).toFixed(3)} lb/ft`),
+          statCard("Total Length", `${totalLen.toFixed(2)} m`, `${(totalLen / FT).toFixed(2)} ft`),
+          statCard("Total Weight", `${totalKg.toFixed(2)} kg`, `${(totalKg / 1000).toFixed(4)} tonnes`),
+          statCard("Imperial Weight", `${(totalKg / LB).toFixed(2)} lb`, `${(totalKg / (LB * 2000)).toFixed(4)} US tons`)
+        ].join("");
+        document.querySelectorAll("#rebarPresets .preset-btn").forEach(b => {
+          b.classList.toggle("active", Number(b.dataset.dia) === d);
+        });
+      }
+
+      function updateConcreteCalc() {
+        const L = parseFloat($("concL").value);
+        const W = parseFloat($("concW").value);
+        const D = parseFloat($("concD").value);
+        const dryFactor = parseFloat($("concDry").value);
+        const wc = parseFloat($("concWC").value);
+        const out = $("concResults");
+        if (![L, W, D, dryFactor, wc].every(v => Number.isFinite(v) && v >= 0) || dryFactor <= 0) {
+          out.innerHTML = statCard("Result", "—", "Enter valid dimensions");
+          return;
+        }
+        const [cPart, sPart, aPart] = $("concGrade").value.split(":").map(Number);
+        const sumParts = cPart + sPart + aPart;
+        const wetVol = L * W * D;
+        const dryVol = wetVol * dryFactor;
+        const cementVol = dryVol * (cPart / sumParts);
+        const cementKg = cementVol * 1440; // bulk density of OPC cement = 1440 kg/m^3
+        const cementBags = cementKg / 50;
+        const sandVol = dryVol * (sPart / sumParts);
+        const aggVol = dryVol * (aPart / sumParts);
+        const waterL = cementKg * wc;
+        const M3_TO_FT3 = 1 / (FT ** 3);
+        const M3_TO_YD3 = 1 / (YD ** 3);
+        out.innerHTML = [
+          statCard("Wet Volume", `${wetVol.toFixed(3)} m³`, `${(wetVol * M3_TO_YD3).toFixed(3)} yd³ · ${(wetVol * M3_TO_FT3).toFixed(2)} ft³`),
+          statCard("Dry Volume", `${dryVol.toFixed(3)} m³`, `Factor ${dryFactor}`),
+          statCard("Cement (50 kg bags)", `${cementBags.toFixed(2)} bags`, `${cementKg.toFixed(1)} kg (${Math.ceil(cementBags)} buy)`),
+          statCard("Sand (Fine Agg.)", `${sandVol.toFixed(3)} m³`, `${(sandVol * M3_TO_FT3).toFixed(2)} ft³`),
+          statCard("Aggregate (Coarse)", `${aggVol.toFixed(3)} m³`, `${(aggVol * M3_TO_FT3).toFixed(2)} ft³`),
+          statCard("Water Needed", `${waterL.toFixed(1)} L`, `W/C = ${wc.toFixed(2)}`)
+        ].join("");
+      }
+
+      /* ===================== HISTORY ===================== */
+      function addHistory() {
+        const cat = getCategory(state.catId);
+        if (cat.special) return;
+        const val = parseInputNumber(fromValueEl.value);
+        if (Number.isNaN(val)) return;
+        const out = convertValue(cat, val, state.fromUnit, state.toUnit);
+        const uFrom = cat.units.find(u => u.id === state.fromUnit);
+        const uTo = cat.units.find(u => u.id === state.toUnit);
+        const entry = {
+          catId: cat.id,
+          catName: cat.name,
+          value: fromValueEl.value.trim(),
+          fromUnit: state.fromUnit,
+          toUnit: state.toUnit,
+          fromSym: uFrom.sym,
+          toSym: uTo.sym,
+          result: formatNumber(out)
+        };
+        // Avoid consecutive duplicate
+        const top = state.history[0];
+        if (top && top.catId === entry.catId && top.value === entry.value &&
+            top.fromUnit === entry.fromUnit && top.toUnit === entry.toUnit) {
+          showToast("Already in history");
+          return;
+        }
+        state.history.unshift(entry);
+        state.history = state.history.slice(0, 12);
+        localStorage.setItem("engiconvert_history", JSON.stringify(state.history));
+        renderHistory();
+        showToast("Saved to history");
+      }
+
+      function renderHistory() {
+        if (!state.history.length) {
+          historyListEl.innerHTML = `<div class="history-empty">No saved conversions yet. Click <strong>+ Save</strong> to bookmark a conversion.</div>`;
+          return;
+        }
+        historyListEl.innerHTML = "";
+        state.history.forEach(item => {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "history-item";
+          row.innerHTML = `
+            <span class="mono"><strong>${escapeHtml(item.value)} ${escapeHtml(item.fromSym)}</strong> = <span style="color:var(--accent)">${escapeHtml(item.result)} ${escapeHtml(item.toSym)}</span></span>
+            <span style="color:var(--text-soft);font-size:0.78rem">${escapeHtml(item.catName)}</span>
+          `;
+          row.addEventListener("click", () => {
+            selectCategory(item.catId, {
+              fromUnit: item.fromUnit,
+              toUnit: item.toUnit,
+              value: item.value
+            });
+          });
+          historyListEl.appendChild(row);
+        });
+      }
+
+      /* ===================== HELPERS ===================== */
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, ch => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[ch]));
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`Copied: ${text}`);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(`Copied: ${text}`);
+        }
+      }
+
+      /* ===================== BRANCH DRAWER ===================== */
+      const branchDrawerEl = $("branchDrawer");
+      const drawerBackdropEl = $("drawerBackdrop");
+      const menuBtnEl = $("menuBtn");
+      const branchMenuListEl = $("branchMenuList");
+      const DRAWER_ORDER = ["common", "cs", "mech", "civil", "ece", "all"];
+
+      function renderBranchMenu() {
+        branchMenuListEl.innerHTML = "";
+        DRAWER_ORDER.forEach(key => {
+          if (key === "all") {
+            const div = document.createElement("div");
+            div.className = "drawer-divider";
+            branchMenuListEl.appendChild(div);
+          }
+          const meta = BRANCH_META[key];
+          const count = key === "all"
+            ? CATEGORIES.length
+            : CATEGORIES.filter(c => c.branches.includes(key)).length;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "drawer-item" + (state.branch === key ? " active" : "");
+          btn.innerHTML = `
+            <div class="drawer-item-left">
+              <span class="drawer-dot ${meta.dot}"></span>
+              <div style="min-width:0">
+                <div class="drawer-title">${escapeHtml(key === "mech" ? "Mechanical" : meta.label)}</div>
+                <div class="drawer-sub">${escapeHtml(meta.desc)}</div>
+              </div>
+            </div>
+            <span class="drawer-count mono">${count}</span>
+          `;
+          btn.addEventListener("click", () => {
+            selectBranch(key);
+            closeDrawer();
+          });
+          branchMenuListEl.appendChild(btn);
+        });
+      }
+
+      function openDrawer() {
+        renderBranchMenu();
+        branchDrawerEl.classList.add("open");
+        drawerBackdropEl.classList.add("open");
+        menuBtnEl.setAttribute("aria-expanded", "true");
+      }
+
+      function closeDrawer() {
+        branchDrawerEl.classList.remove("open");
+        drawerBackdropEl.classList.remove("open");
+        menuBtnEl.setAttribute("aria-expanded", "false");
+      }
+
+      function selectBranch(key) {
+        state.branch = key;
+        const filtered = getFilteredCategories();
+        renderSidebar();
+        renderBranchMenu();
+        if (filtered.length && !filtered.some(c => c.id === state.catId)) {
+          selectCategory(filtered[0].id);
+        }
+      }
+
+      /* ===================== EVENTS ===================== */
+      menuBtnEl.addEventListener("click", () => {
+        if (branchDrawerEl.classList.contains("open")) closeDrawer();
+        else openDrawer();
+      });
+      $("activeBranchPill").addEventListener("click", openDrawer);
+      $("drawerClose").addEventListener("click", closeDrawer);
+      drawerBackdropEl.addEventListener("click", closeDrawer);
+
+      searchInputEl.addEventListener("input", () => {
+        state.search = searchInputEl.value;
+        renderSidebar();
+      });
+
+      $("themeBtn").addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      fromValueEl.addEventListener("input", updateConversion);
+
+      fromUnitEl.addEventListener("change", () => {
+        state.fromUnit = fromUnitEl.value;
+        updateConversion();
+      });
+
+      toUnitEl.addEventListener("change", () => {
+        state.toUnit = toUnitEl.value;
+        updateConversion();
+      });
+
+      $("swapBtn").addEventListener("click", () => {
+        const prevFrom = state.fromUnit;
+        state.fromUnit = state.toUnit;
+        state.toUnit = prevFrom;
+        fromUnitEl.value = state.fromUnit;
+        toUnitEl.value = state.toUnit;
+        updateConversion();
+      });
+
+      $("clearInputBtn").addEventListener("click", () => {
+        fromValueEl.value = "";
+        updateConversion();
+        fromValueEl.focus();
+      });
+
+      $("copyResultBtn").addEventListener("click", () => {
+        const cat = getCategory(state.catId);
+        const uTo = cat.units.find(u => u.id === state.toUnit);
+        if (!toValueEl.value) return;
+        copyText(`${toValueEl.value} ${uTo.sym}`);
+        const btn = $("copyResultBtn");
+        btn.classList.add("copied");
+        btn.textContent = "Copied!";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.textContent = "Copy";
+        }, 1200);
+      });
+
+      $("precisionSelect").addEventListener("change", (e) => {
+        state.precision = e.target.value;
+        updateConversion();
+      });
+
+      $("sciToggle").addEventListener("click", () => {
+        state.sci = !state.sci;
+        $("sciToggle").classList.toggle("active", state.sci);
+        updateConversion();
+      });
+
+      $("saveHistoryBtn").addEventListener("click", addHistory);
+
+      $("clearHistoryBtn").addEventListener("click", () => {
+        state.history = [];
+        localStorage.removeItem("engiconvert_history");
+        renderHistory();
+      });
+
+      Object.keys(baseInputs).forEach(base => {
+        baseInputs[base].addEventListener("input", () => updateBaseFrom(base));
+      });
+
+      document.querySelectorAll("[data-copy-base]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const b = btn.getAttribute("data-copy-base");
+          const val = baseInputs[b].value.trim();
+          if (val) copyText(val);
+        });
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+          e.preventDefault();
+          searchInputEl.focus();
+          searchInputEl.select();
+        } else if (e.key === "Escape" && branchDrawerEl.classList.contains("open")) {
+          closeDrawer();
+        } else if (e.key === "Escape" && document.activeElement === searchInputEl) {
+          searchInputEl.value = "";
+          state.search = "";
+          searchInputEl.blur();
+          renderSidebar();
+        } else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "s") {
+          e.preventDefault();
+          const cat = getCategory(state.catId);
+          if (!cat.special) {
+            $("swapBtn").click();
+          }
+        }
+      });
+
+      // Civil calculator listeners
+      ["rebarDia", "rebarLen", "rebarQty"].forEach(id => $(id).addEventListener("input", updateRebarCalc));
+      $("rebarPresets").addEventListener("click", (e) => {
+        const btn = e.target.closest(".preset-btn");
+        if (!btn) return;
+        $("rebarDia").value = btn.dataset.dia;
+        updateRebarCalc();
+      });
+      ["concL", "concW", "concD", "concGrade", "concDry", "concWC"].forEach(id => {
+        $(id).addEventListener("input", updateConcreteCalc);
+        $(id).addEventListener("change", updateConcreteCalc);
+      });
+
+      /* ===================== INIT ===================== */
+      applyTheme(state.theme);
+      renderBranchMenu();
+      renderSidebar();
+      renderActiveCategory();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
